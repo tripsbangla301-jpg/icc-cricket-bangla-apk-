@@ -1,1 +1,174 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ICC Cricket Bangla</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #0b3d1e;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+      padding: 16px;
+    }
+    .hud {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.35);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      height: 62vh;
+      background: linear-gradient(#2e8b57, #1b5e20);
+      border-radius: 16px;
+      border: 3px solid #a5d6a7;
+      touch-action: none;
+    }
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: #ffca28;
+      color: #111;
+    }
+    button:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div id="score">রান: 0</div>
+    <div id="wickets">উইকেট: 0/3</div>
+    <div id="balls">বল: 0</div>
+  </div>
+
+  <canvas id="game" width="480" height="600"></canvas>
+
+  <div class="controls">
+    <button id="hitBtn">শট মারুন (TAP)</button>
+    <button id="resetBtn" style="background:#ef5350;color:#fff;">রিসেট</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const wicketsEl = document.getElementById("wickets");
+    const ballsEl = document.getElementById("balls");
+
+    let runs = 0, wickets = 0, balls = 0;
+    let ball = { x: 240, y: 80, vy: 5, active: true, hit: false, vx: 0 };
+    let msg = "বল এলে শট মারুন!";
+
+    function resetBall() {
+      if (wickets >= 3) {
+        msg = "ইনিংস শেষ! রিসেট চাপুন।";
+        ball.active = false;
+        return;
+      }
+      ball = { x: 240, y: 80, vy: 5 + Math.random() * 2.5, active: true, hit: false, vx: 0 };
+    }
+
+    function hitBall() {
+      if (!ball.active || ball.hit) return;
+      const dist = Math.abs(ball.y - 510);
+      balls++;
+      if (dist < 45) {
+        ball.hit = true;
+        ball.vy = -11;
+        ball.vx = (Math.random() - 0.5) * 12;
+        const gained = dist < 18 ? 6 : 4;
+        runs += gained;
+        msg = gained === 6 ? "ছক্কা! দারুণ শট!" : "চার! চমৎকার!";
+      } else if (dist < 85) {
+        ball.hit = true;
+        ball.vy = -7;
+        ball.vx = (Math.random() - 0.5) * 6;
+        runs += 1;
+        msg = "১ রান!";
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      scoreEl.textContent = "রান: " + runs;
+      wicketsEl.textContent = "উইকেট: " + wickets + "/3";
+      ballsEl.textContent = "বল: " + balls;
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Pitch
+      ctx.fillStyle = "#d7ccc8";
+      ctx.fillRect(180, 60, 120, 480);
+
+      // Bat & Stumps
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(225, 525, 30, 8);
+      ctx.fillStyle = "#8d6e63";
+      ctx.fillRect(212, 495, 56, 12);
+
+      if (ball.active) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#d32f2f";
+        ctx.fill();
+
+        if (!ball.hit && ball.y > 545) {
+          balls++;
+          wickets++;
+          msg = "বোল্ড! উইকেট গেল।";
+          updateHud();
+          resetBall();
+        } else if (ball.y < -20 || ball.x < 0 || ball.x > canvas.width) {
+          resetBall();
+        }
+      }
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(msg, 240, 40);
+
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById("hitBtn").addEventListener("pointerdown", hitBall);
+    canvas.addEventListener("pointerdown", hitBall);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      runs = 0; wickets = 0; balls = 0; msg = "নতুন ইনিংস শুরু!";
+      updateHud();
+      resetBall();
+    });
+
+    updateHud();
+    loop();
+  </script>
+</body>
+</html>

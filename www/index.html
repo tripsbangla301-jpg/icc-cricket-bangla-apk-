@@ -1,17 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ICC Cricket Bangla — Broadcast Edition</title>
+  <title>ICC Cricket Bangla — Studio Broadcast Edition</title>
   <style>
     :root {
       --navy: #041527;
-      --blue: #0a335c;
       --gold: #f7c948;
       --emerald: #10b981;
-      --glass: rgba(5, 22, 41, 0.78);
+      --glass: rgba(5, 22, 41, 0.84);
       --border: rgba(255, 255, 255, 0.18);
       --text: #f8fafc;
     }
@@ -21,138 +19,156 @@
       background: #020b14; color: var(--text);
       font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
     }
-
-    /* Portrait Rotate Warning */
     #rotateOverlay {
       display: none; position: fixed; inset: 0; z-index: 9999;
       background: linear-gradient(135deg, #041527, #0b3a66);
-      flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px;
+      flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px;
     }
     .phone-icon {
-      width: 64px; height: 104px; border: 4px solid var(--gold); border-radius: 12px;
+      width: 60px; height: 98px; border: 4px solid var(--gold); border-radius: 12px;
       animation: tilt 1.8s ease-in-out infinite;
     }
     @keyframes tilt { 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(90deg);} }
-    @media (orientation: portrait) {
-      #rotateOverlay { display: flex; }
-      #app { display: none; }
-    }
+    @media (orientation: portrait) { #rotateOverlay { display: flex; } #app { display: none; } }
 
-    /* Full Landscape Broadcast App */
     #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #041527; }
     canvas { width: 100%; height: 100%; display: block; }
 
-    /* Broadcast Top Scorebar */
     .hud {
       position: absolute; top: 8px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap;
     }
     .score-bug {
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center; gap: 8px;
       background: var(--glass); border: 1px solid var(--border); border-left: 5px solid var(--gold);
-      padding: 6px 14px; border-radius: 8px; backdrop-filter: blur(8px);
-      font-size: 13px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      padding: 5px 12px; border-radius: 8px; backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 800;
     }
-    .score-bug .team { color: var(--gold); font-size: 15px; }
-    .score-bug .overs { color: #93c5fd; font-size: 12px; font-weight: 700; }
+    .score-bug .team { color: var(--gold); font-size: 14px; }
+    .score-bug .overs { color: #93c5fd; font-size: 11.5px; }
     .hud-tag {
       background: var(--glass); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
+      padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; backdrop-filter: blur(8px);
     }
     .hud-tag span { color: var(--gold); }
 
-    /* Floating Callout */
-    #banner {
-      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(90deg, rgba(16,185,129,0.95), rgba(5,150,105,0.95));
-      border: 2px solid #fff; color: #fff; padding: 6px 24px; border-radius: 999px;
-      font-size: 18px; font-weight: 900; opacity: 0; transition: 0.2s; pointer-events: none;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    .history-bar {
+      position: absolute; top: 46px; left: 12px;
+      display: flex; gap: 5px; align-items: center; pointer-events: none;
     }
-    #banner.show { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    .ball-dot {
+      width: 22px; height: 22px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.25); color: #e2e8f0;
+    }
+    .ball-dot.b4 { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    .ball-dot.b6 { background: #16a34a; border-color: #86efac; color: #fff; }
+    .ball-dot.bw { background: #dc2626; border-color: #fca5a5; color: #fff; }
 
-    /* Timing Meter */
+    #banner {
+      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(16,185,129,0.96), rgba(5,150,105,0.96));
+      border: 2px solid #fff; color: #fff; padding: 5px 20px; border-radius: 999px;
+      font-size: 15.5px; font-weight: 900; opacity: 0; transition: 0.18s; pointer-events: none;
+    }
+    #banner.show { opacity: 1; }
+
     .timing-wrap {
-      position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%);
-      width: 280px; height: 14px; background: rgba(0,0,0,0.65);
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 215px; background: rgba(0,0,0,0.72);
       border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; overflow: hidden; pointer-events: none;
     }
-    .timing-zone { position: absolute; top: 0; bottom: 0; left: 38%; width: 24%; background: linear-gradient(90deg,#10b981,#f7c948,#10b981); opacity: 0.85; }
-    .timing-cursor { position: absolute; top: 0; bottom: 0; width: 7px; background: #fff; box-shadow: 0 0 8px #fff; left: 0; }
+    .timing-zone { position: absolute; left: 0; right: 0; top: 56%; height: 22%; background: linear-gradient(180deg,#10b981,#f7c948,#10b981); }
+    .timing-cursor { position: absolute; left: 0; right: 0; height: 7px; background: #fff; box-shadow: 0 0 8px #fff; top: 0; }
 
-    /* Compact Landscape Controls */
     .controls {
-      position: absolute; bottom: 10px; left: 14px; right: 14px;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+      position: absolute; bottom: 8px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
     }
-    .btn-group { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-group { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
     .ctrl-btn {
       background: var(--glass); border: 1px solid var(--border); color: #fff;
-      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 800;
-      backdrop-filter: blur(8px); cursor: pointer;
+      padding: 8px 12px; border-radius: 9px; font-size: 11.5px; font-weight: 800; backdrop-filter: blur(8px); cursor: pointer;
     }
     .ctrl-btn.active { border-color: var(--gold); background: rgba(247,201,72,0.25); color: var(--gold); }
     .ctrl-btn.hit {
       background: linear-gradient(135deg, #f7c948, #f59e0b); color: #041527;
-      border: none; padding: 12px 28px; font-size: 15px; font-weight: 900;
-      box-shadow: 0 6px 20px rgba(245,158,11,0.45);
+      border: none; padding: 10px 22px; font-size: 13.5px; font-weight: 900;
     }
-    .ctrl-btn:active { transform: scale(0.95); }
 
-    /* Premium Landscape Menu */
-    #menu {
+    .screen {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 20% 20%, rgba(14,116,144,0.35), transparent 45%),
-                  linear-gradient(135deg, rgba(4,21,39,0.96), rgba(3,37,65,0.96));
-      display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 14px 20px;
+      background: radial-gradient(circle at 20% 20%, rgba(14,116,144,0.32), transparent 45%),
+                  linear-gradient(135deg, rgba(4,21,39,0.97), rgba(3,37,65,0.97));
+      display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 12px 18px;
     }
-    .menu-header { display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 20px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; }
-    .brand small { color: #93c5fd; font-size: 12px; font-weight: 600; margin-left: 8px; }
-    .stats-row { display: flex; gap: 8px; }
-    .menu-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; overflow: hidden; }
-    .modes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow-y: auto; }
+    .screen-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .stats-row { display: flex; gap: 8px; align-items: center; }
+    .menu-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; overflow: hidden; }
+    .modes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-y: auto; }
     .mode-card {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px; padding: 10px; text-align: left; color: #fff; cursor: pointer;
+      border-radius: 9px; padding: 7px 9px; text-align: left; color: #fff; cursor: pointer;
     }
-    .mode-card.active { border-color: var(--gold); background: rgba(247,201,72,0.16); }
-    .mode-card strong { display: block; color: var(--gold); font-size: 13px; }
-    .mode-card span { color: #cbd5e1; font-size: 11px; }
-    .side-panel { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .mode-card.active { border-color: var(--gold); background: rgba(247,201,72,0.18); }
+    .mode-card strong { display: block; color: var(--gold); font-size: 11.5px; }
+    .mode-card span { color: #cbd5e1; font-size: 10px; }
+
+    .side-panel { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .panel-box {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px; padding: 10px;
+      border-radius: 9px; padding: 8px 10px;
     }
-    .panel-box h4 { font-size: 12px; color: var(--gold); margin-bottom: 6px; }
-    .teams-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .team-chip {
-      background: rgba(4,21,39,0.8); border: 1px solid rgba(255,255,255,0.18);
-      color: #fff; padding: 5px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    .panel-box h4 { font-size: 11.5px; color: var(--gold); margin-bottom: 5px; }
+    .venue-grid, .tod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .tod-grid { grid-template-columns: repeat(3, 1fr); }
+    .roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow-y: auto; padding-right: 2px; }
+    .team-card {
+      background: rgba(4,21,39,0.88); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 7px; color: #fff; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; text-align: left;
     }
-    .team-chip.selected { background: var(--emerald); border-color: #a7f3d0; }
-    .menu-footer { display: flex; justify-content: flex-end; gap: 10px; align-items: center; }
+    .team-card.selected { border-color: var(--gold); background: rgba(16,185,129,0.25); }
+    .shield {
+      width: 26px; height: 28px; border-radius: 6px 6px 14px 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 900; color: #fff; border: 1.5px solid rgba(255,255,255,0.65); flex-shrink: 0;
+    }
+    .chip {
+      background: rgba(4,21,39,0.85); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; padding: 5px 4px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .chip.selected { background: var(--emerald); border-color: #a7f3d0; }
+    .fixture-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .fix-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 9px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+    }
+
+    .footer { display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
     .btn-primary {
       background: linear-gradient(135deg, #f7c948, #f59e0b); color: #041527;
-      border: none; padding: 10px 26px; border-radius: 10px; font-size: 14px; font-weight: 900; cursor: pointer;
+      border: none; padding: 9px 22px; border-radius: 9px; font-size: 13px; font-weight: 900; cursor: pointer;
     }
     .btn-ghost {
       background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 9px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Trophy Celebration Overlay */
+    #cutsceneBar {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; align-items: center;
+      background: var(--glass); border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px;
+    }
     #celebration {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      justify-content: flex-end; align-items: center; padding-bottom: 24px;
-      pointer-events: none;
+      position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end;
+      padding-bottom: 20px; pointer-events: none;
     }
     .celeb-bar {
-      pointer-events: auto; display: flex; align-items: center; gap: 14px;
-      background: var(--glass); border: 2px solid var(--gold); padding: 10px 22px; border-radius: 999px;
-      backdrop-filter: blur(8px);
+      pointer-events: auto; display: flex; align-items: center; gap: 12px;
+      background: var(--glass); border: 2px solid var(--gold); padding: 9px 20px; border-radius: 999px;
     }
-    .celeb-bar h2 { font-size: 18px; color: var(--gold); }
+    .celeb-bar h2 { font-size: 16px; color: var(--gold); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -160,23 +176,25 @@
   <div id="rotateOverlay">
     <div class="phone-icon"></div>
     <h2 style="color:#f7c948;">ফোনটি আড়াআড়ি (Landscape) করুন</h2>
-    <p style="color:#cbd5e1;font-size:14px;">ফুলস্ক্রিন ১৬:৯ স্টেডিয়াম ও ব্রডকাস্ট ভিউতে খেলতে ফোন ঘোরান।</p>
+    <p style="color:#cbd5e1;font-size:14px;">১৬:৯ স্টেডিয়াম ও ব্রডকাস্ট ভিউতে খেলতে ফোন ঘোরান।</p>
   </div>
 
   <div id="app">
     <canvas id="game" width="1280" height="720"></canvas>
 
-    <!-- Broadcast HUD -->
     <div class="hud hidden" id="hud">
       <div class="score-bug">
         <span class="team" id="hudTeam">BAN</span>
         <span id="hudScore">0/0</span>
         <span class="overs" id="hudOvers">(0.0)</span>
       </div>
+      <div class="hud-tag" id="hudVenue">ভেন্যু: <span>মিরপুর</span></div>
       <div class="hud-tag" id="hudTarget">টার্গেট: <span>-</span></div>
-      <div class="hud-tag" id="hudBall">ডেলিভারি: <span>Good Length</span></div>
+      <div class="hud-tag" id="hudRate">CRR: <span>0.0</span></div>
+      <div class="hud-tag" id="hudBall">বল: <span>Good Length</span></div>
     </div>
 
+    <div class="history-bar hidden" id="historyBar"></div>
     <div id="banner">ছক্কা!</div>
 
     <div class="timing-wrap hidden" id="timingWrap">
@@ -189,6 +207,9 @@
         <button class="ctrl-btn" data-dir="-1">◀ লেগ</button>
         <button class="ctrl-btn active" data-dir="0">▲ স্ট্রেট</button>
         <button class="ctrl-btn" data-dir="1">অফ ▶</button>
+        <button class="ctrl-btn active" id="loftBtn">Loft: ON</button>
+        <button class="ctrl-btn" id="todCycleBtn">🌗 দিন/রাত</button>
+        <button class="ctrl-btn" id="physioBtn">🩺 ফিজিও</button>
       </div>
       <div class="btn-group">
         <button class="ctrl-btn hit" id="shotBtn">শট মারুন</button>
@@ -196,65 +217,142 @@
       </div>
     </div>
 
-    <!-- Trophy Celebration Mode Controls -->
+    <div id="cutsceneBar" class="hidden">
+      <span id="cutsceneLabel" style="font-size:13px;font-weight:800;color:var(--gold);">ভেন্যু এন্ট্রি</span>
+      <button class="btn-ghost" id="skipCutBtn">স্কিপ</button>
+      <button class="btn-primary" id="playCutBtn">প্লে</button>
+    </div>
+
     <div id="celebration" class="hidden">
       <div class="celeb-bar">
-        <h2 id="celebTitle">🏆 চ্যাম্পিয়ন! ট্রফি উদযাপন</h2>
-        <button class="btn-primary" id="celebReplayBtn">আবার খেলুন</button>
+        <h2 id="celebTitle">🏆 চ্যাম্পিয়ন!</h2>
+        <button class="btn-primary" id="celebReplayBtn">প্লে</button>
         <button class="btn-ghost" id="celebMenuBtn">মেনু</button>
       </div>
     </div>
 
-    <!-- Main Menu -->
-    <div id="menu">
-      <div class="menu-header">
-        <div class="brand">🏏 ICC CRICKET BANGLA <small>Broadcast Edition</small></div>
+    <!-- 1. Tournament / League Selection -->
+    <div class="screen" id="menuScreen">
+      <div class="screen-header">
+        <div class="brand">🏏 ICC CRICKET BANGLA</div>
         <div class="stats-row">
           <div class="hud-tag">XP: <span id="xpVal">0</span></div>
           <div class="hud-tag">ধাপ: <span id="tierVal">স্থানীয় একাডেমি</span></div>
+          <button class="ctrl-btn" id="soundBtn">🔊 সাউন্ড: ON</button>
         </div>
       </div>
 
       <div class="menu-body">
         <div class="modes-grid" id="modes">
-          <button class="mode-card active" data-mode="career"><strong>১. প্লেয়ার ক্যারিয়ার</strong><span>Zero → Hero (আগেই বাংলাদেশ লকড)</span></button>
-          <button class="mode-card" data-mode="t20wc"><strong>২. ICC T20 World Cup</strong><span>৩ ওভার ফাস্ট ট্রফি ম্যাচ</span></button>
-          <button class="mode-card" data-mode="odiwc"><strong>৩. ODI World Cup</strong><span>৬ ওভার ওয়ানডে চ্যাম্পিয়নশিপ</span></button>
-          <button class="mode-card" data-mode="test"><strong>৪. Test Match</strong><span>লাল বল ক্লাসিক লড়াই</span></button>
-          <button class="mode-card" data-mode="superover"><strong>৫. Super Over</strong><span>৬ বলে চূড়ান্ত উত্তেজনা</span></button>
-          <button class="mode-card" data-mode="wtc"><strong>৬. Test Championship</strong><span>WTC ফাইনাল ট্রফি</span></button>
+          <button class="mode-card active" data-type="icc" data-mode="career"><strong>ক্যারিয়ার</strong><span>Zero → Hero (BAN লকড)</span></button>
+          <button class="mode-card" data-type="icc" data-mode="t20wc"><strong>T20 World Cup</strong><span>ICC ট্রফি</span></button>
+          <button class="mode-card" data-type="icc" data-mode="odiwc"><strong>ODI World Cup</strong><span>ICC ট্রফি</span></button>
+          <button class="mode-card" data-type="icc" data-mode="test"><strong>Test Match</strong><span>লাল বল</span></button>
+          <button class="mode-card" data-type="icc" data-mode="superover"><strong>Super Over</strong><span>৬ বলে লড়াই</span></button>
+          <button class="mode-card" data-type="icc" data-mode="wtc"><strong>WTC Final</strong><span>টেস্ট চ্যাম্পিয়ন</span></button>
+          <button class="mode-card" data-type="league" data-mode="bpl"><strong>BPL</strong><span>বাংলাদেশ লিগ</span></button>
+          <button class="mode-card" data-type="league" data-mode="ipl"><strong>IPL</strong><span>ইন্ডিয়ান লিগ</span></button>
+          <button class="mode-card" data-type="league" data-mode="psl"><strong>PSL</strong><span>পাকিস্তান লিগ</span></button>
+          <button class="mode-card" data-type="league" data-mode="bbl"><strong>BBL</strong><span>বিগ ব্যাশ</span></button>
         </div>
 
         <div class="side-panel">
           <div class="panel-box">
-            <h4>ICC-এর ১২টি দল</h4>
-            <div class="teams-grid" id="teams"></div>
+            <h4>স্টেডিয়াম</h4>
+            <div class="venue-grid" id="venues"></div>
           </div>
-          <div class="panel-box" style="font-size:12px;line-height:1.45;" id="careerText"></div>
+          <div class="panel-box">
+            <h4>সময় / আবহ (দিন-রাত মিশ্রণ)</h4>
+            <div class="tod-grid" id="todGrid"></div>
+          </div>
+          <div class="panel-box" style="font-size:11.5px;line-height:1.45;" id="careerText"></div>
         </div>
       </div>
 
-      <div class="menu-footer">
+      <div class="footer">
         <button class="btn-ghost" id="resetCareerBtn">ক্যারিয়ার রিসেট</button>
-        <button class="btn-primary" id="startBtn">ম্যাচ শুরু করুন</button>
+        <button class="btn-primary" id="toTeamsBtn">দল নির্বাচন</button>
+      </div>
+    </div>
+
+    <!-- 2. Team Selection -->
+    <div class="screen hidden" id="teamScreen">
+      <div class="screen-header">
+        <div class="brand" id="teamTitle">দল নির্বাচন</div>
+        <div class="hud-tag">নির্বাচিত: <span id="pickedTeam">BAN</span></div>
+      </div>
+      <div class="roster-grid" id="rosterGrid"></div>
+      <div class="footer">
+        <button class="btn-ghost" id="backToMenuBtn">পেছনে</button>
+        <button class="btn-primary" id="toFixturesBtn">ফিক্সচার দেখুন</button>
+      </div>
+    </div>
+
+    <!-- 3. Match Fixtures -->
+    <div class="screen hidden" id="fixtureScreen">
+      <div class="screen-header">
+        <div class="brand" id="fixtureTitle">ম্যাচ ফিক্সচার</div>
+        <div class="hud-tag">ভেন্যু: <span id="fixVenue">মিরপুর</span></div>
+      </div>
+      <div class="fixture-list" id="fixtureList"></div>
+      <div class="footer">
+        <button class="btn-ghost" id="backToTeamsBtn">দল বদলান</button>
+        <button class="btn-primary" id="playFromFixBtn">প্লে</button>
       </div>
     </div>
   </div>
 
   <script>
     const ICC_TEAMS = [
-      {code:"BAN", name:"বাংলাদেশ", color:"#006a4e", accent:"#f42a41"},
-      {code:"IND", name:"ভারত", color:"#0d47a1", accent:"#ff9800"},
-      {code:"AUS", name:"অস্ট্রেলিয়া", color:"#eab308", accent:"#15803d"},
-      {code:"ENG", name:"ইংল্যান্ড", color:"#1e3a8a", accent:"#dc2626"},
-      {code:"PAK", name:"পাকিস্তান", color:"#065f46", accent:"#ffffff"},
-      {code:"SA",  name:"দক্ষিণ আফ্রিকা", color:"#047857", accent:"#facc15"},
-      {code:"NZ",  name:"নিউজিল্যান্ড", color:"#18181b", accent:"#e4e4e7"},
-      {code:"WI",  name:"ওয়েস্ট ইন্ডিজ", color:"#881337", accent:"#facc15"},
-      {code:"SL",  name:"শ্রীলঙ্কা", color:"#1e40af", accent:"#facc15"},
-      {code:"AFG", name:"আফগানিস্তান", color:"#1d4ed8", accent:"#ef4444"},
-      {code:"IRE", name:"আয়ারল্যান্ড", color:"#16a34a", accent:"#f97316"},
-      {code:"ZIM", name:"জিম্বাবুয়ে", color:"#b91c1c", accent:"#16a34a"}
+      {code:"BAN", name:"বাংলাদেশ", color:"#006a4e", accent:"#f42a41", num:"75"},
+      {code:"IND", name:"ভারত", color:"#0d47a1", accent:"#ff9800", num:"45"},
+      {code:"AUS", name:"অস্ট্রেলিয়া", color:"#eab308", accent:"#15803d", num:"31"},
+      {code:"ENG", name:"ইংল্যান্ড", color:"#1e3a8a", accent:"#dc2626", num:"63"},
+      {code:"PAK", name:"পাকিস্তান", color:"#065f46", accent:"#ffffff", num:"56"},
+      {code:"SA",  name:"দক্ষিণ আফ্রিকা", color:"#047857", accent:"#facc15", num:"7"},
+      {code:"NZ",  name:"নিউজিল্যান্ড", color:"#18181b", accent:"#e4e4e7", num:"22"},
+      {code:"WI",  name:"ওয়েস্ট ইন্ডিজ", color:"#881337", accent:"#facc15", num:"12"},
+      {code:"SL",  name:"শ্রীলঙ্কা", color:"#1e40af", accent:"#facc15", num:"18"},
+      {code:"AFG", name:"আফগানিস্তান", color:"#1d4ed8", accent:"#ef4444", num:"19"},
+      {code:"IRE", name:"আয়ারল্যান্ড", color:"#16a34a", accent:"#f97316", num:"1"},
+      {code:"ZIM", name:"জিম্বাবুয়ে", color:"#b91c1c", accent:"#16a34a", num:"24"}
+    ];
+    const LEAGUES = {
+      bpl: [
+        {code:"FBR", name:"ফরচুন বরিশাল", color:"#991b1b", accent:"#f7c948", num:"11"},
+        {code:"RNR", name:"রংপুর রাইডার্স", color:"#065f46", accent:"#facc15", num:"2"},
+        {code:"DC",  name:"ঢাকা ক্যাপিটালস", color:"#1d4ed8", accent:"#ef4444", num:"7"},
+        {code:"CV",  name:"কুমিল্লা ভিক্টোরিয়ান্স", color:"#1e3a8a", accent:"#eab308", num:"9"}
+      ],
+      ipl: [
+        {code:"CSK", name:"চেন্নাই", color:"#eab308", accent:"#1d4ed8", num:"7"},
+        {code:"MI",  name:"মুম্বাই", color:"#0d47a1", accent:"#38bdf8", num:"45"},
+        {code:"RCB", name:"বেঙ্গালুরু", color:"#b91c1c", accent:"#111827", num:"18"},
+        {code:"KKR", name:"কলকাতা", color:"#4c1d95", accent:"#f7c948", num:"12"}
+      ],
+      psl: [
+        {code:"LQ",  name:"লাহোর", color:"#15803d", accent:"#86efac", num:"29"},
+        {code:"PZ",  name:"পেশোয়ার", color:"#f59e0b", accent:"#111827", num:"56"},
+        {code:"IU",  name:"ইসলামাবাদ", color:"#dc2626", accent:"#f8fafc", num:"8"},
+        {code:"KK",  name:"করাচি", color:"#0369a1", accent:"#f43f5e", num:"9"}
+      ],
+      bbl: [
+        {code:"SS",  name:"সিডনি সিক্সার্স", color:"#db2777", accent:"#111827", num:"14"},
+        {code:"PS",  name:"পার্থ স্কর্চার্স", color:"#ea580c", accent:"#111827", num:"16"},
+        {code:"MS",  name:"মেলবোর্ন স্টার্স", color:"#059669", accent:"#84cc16", num:"32"},
+        {code:"BH",  name:"ব্রিসবেন হিট", color:"#0284c7", accent:"#facc15", num:"50"}
+      ]
+    };
+    const VENUES = [
+      {id:"mirpur", name:"মিরপুর", skyTop:"#041d36", skyBot:"#0f5a5c", stand:"#0d2a24", turfTop:"#15803d", turfBot:"#064e3b", pitch:"#cbb58c"},
+      {id:"colombo", name:"কলম্বো", skyTop:"#075985", skyBot:"#38bdf8", stand:"#134e4a", turfTop:"#16a34a", turfBot:"#14532d", pitch:"#d6be96"},
+      {id:"sydney", name:"সিডনি", skyTop:"#1e3a8a", skyBot:"#60a5fa", stand:"#1e293b", turfTop:"#22c55e", turfBot:"#15803d", pitch:"#dfc89d"},
+      {id:"ahmedabad", name:"আহমেদাবাদ", skyTop:"#1d1b4b", skyBot:"#7c3aed", stand:"#1e1b4b", turfTop:"#15803d", turfBot:"#052e16", pitch:"#cfb88d"}
+    ];
+    const TIME_MODES = [
+      {id:"day",   label:"☀️ দিন",   top:"#0284c7", bot:"#bae6fd", flood:0.22, tint:"rgba(255,250,235,0.04)", stars:false},
+      {id:"dusk",  label:"🌅 গোধূলি", top:"#311042", bot:"#f97316", flood:0.62, tint:"rgba(251,146,60,0.09)", stars:true},
+      {id:"night", label:"🌙 রাত",   top:"#020617", bot:"#0f172a", flood:1.00, tint:"rgba(2,6,23,0.24)", stars:true}
     ];
     const TIERS = [
       {min:0, name:"স্থানীয় একাডেমি", unlocked:false},
@@ -264,253 +362,438 @@
       {min:850, name:"বাংলাদেশ জাতীয় দল", unlocked:true}
     ];
     const MODES = {
-      career:{name:"প্লেয়ার ক্যারিয়ার",balls:18,wickets:3,target:18},
+      career:{name:"ক্যারিয়ার",balls:18,wickets:3,target:18},
       t20wc:{name:"T20 World Cup",balls:18,wickets:3,target:20},
       odiwc:{name:"ODI World Cup",balls:24,wickets:4,target:26},
       test:{name:"Test Match",balls:24,wickets:4,target:22},
       superover:{name:"Super Over",balls:6,wickets:2,target:12},
-      wtc:{name:"WTC Final",balls:24,wickets:4,target:24}
+      wtc:{name:"WTC Final",balls:24,wickets:4,target:24},
+      bpl:{name:"BPL",balls:18,wickets:3,target:20},
+      ipl:{name:"IPL",balls:18,wickets:3,target:22},
+      psl:{name:"PSL",balls:18,wickets:3,target:20},
+      bbl:{name:"BBL",balls:18,wickets:3,target:19}
     };
     const DELIVERIES = [
-      {name:"Good Length", spd:6.0, swing:0.9, bounceY:410},
-      {name:"Bouncer", spd:7.2, swing:1.2, bounceY:350},
-      {name:"Yorker", spd:7.8, swing:0.5, bounceY:520},
-      {name:"Swing Ball", spd:6.4, swing:-1.4, bounceY:430}
+      {name:"Good Length", spd:5.8, swing:0.9, bounceY:410},
+      {name:"Bouncer", spd:7.0, swing:1.2, bounceY:355},
+      {name:"Yorker", spd:7.6, swing:0.5, bounceY:515},
+      {name:"Swing Ball", spd:6.3, swing:-1.3, bounceY:430}
+    ];
+    const FIELDERS = [
+      {bx:330,by:295,role:"Mid-off"},
+      {bx:950,by:295,role:"Mid-on"},
+      {bx:220,by:445,role:"Cover"},
+      {bx:1060,by:445,role:"Square Leg"},
+      {bx:390,by:585,role:"Point"},
+      {bx:890,by:585,role:"Deep Mid"},
+      {bx:535,by:255,role:"Slip"},
+      {bx:745,by:255,role:"Gully"},
+      {bx:640,by:638,role:"Keeper"}
     ];
 
-    const key = "icc_bangla_broadcast_v3";
+    const key = "icc_bangla_studio_v1";
     let career = JSON.parse(localStorage.getItem(key) || '{"xp":0,"trophies":0}');
-    let mode = "career", myTeam = ICC_TEAMS[1], oppTeam = ICC_TEAMS[0], shotDir = 0;
-    let scene = "menu"; // menu | match | celebrate
-    let match = null, ball = null, trail = [], bannerTimer = 0, confetti = [];
-    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    let modeType = "icc", mode = "career", venue = VENUES[0], timeOfDay = TIME_MODES[1];
+    let myTeam = ICC_TEAMS[1], oppTeam = ICC_TEAMS[0], fixtures = [];
+    let shotDir = 0, loftMode = true, soundOn = true;
+    let scene = "menu";
+    let cutStep = 0, cutTimer = 0, physioTimer = 0, stumpsBroken = 0, fielderTarget = null, chaseTimer = 0;
+    let match = null, ball = null, trail = [], history = [], bannerTimer = 0, confetti = [], audioCtx = null;
 
-    const crowd = Array.from({length:180}, (_,i)=>({
-      x: (i*89)%1280, y: 55 + (i*23)%95,
-      c: ["#ef4444","#facc15","#38bdf8","#22c55e","#f8fafc","#f97316"][i%6], p: i*0.5
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    const crowd = Array.from({length:130}, (_,i)=>({
+      x:(i*107)%1280, y:126+(i*13)%44, c:["#ef4444","#facc15","#38bdf8","#22c55e","#f8fafc","#f97316"][i%6], p:i*0.45
+    }));
+    const stars = Array.from({length:65}, (_,i)=>({
+      x:(i*197)%1280, y:12+(i*37)%118, s:1+(i%2.2), p:i*0.7
     }));
 
+    function getRoster() { return modeType === "league" ? LEAGUES[mode] : ICC_TEAMS; }
     function getTier() { return TIERS.reduce((a,b)=>career.xp>=b.min?b:a, TIERS[0]); }
     function save() { localStorage.setItem(key, JSON.stringify(career)); renderMenu(); }
+
+    function tone(freq, dur=0.1, type="triangle") {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.11, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+    function roundRectPath(x,y,w,h,r) {
+      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+      ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+    function showBanner(txt) {
+      const el = document.getElementById("banner");
+      el.textContent = txt; el.classList.add("show");
+      clearTimeout(bannerTimer); bannerTimer = setTimeout(()=>el.classList.remove("show"), 1300);
+    }
+
+    function showScreen(id) {
+      ["menuScreen","teamScreen","fixtureScreen"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+      if (id) document.getElementById(id).classList.remove("hidden");
+    }
 
     function renderMenu() {
       const t = getTier();
       document.getElementById("xpVal").textContent = career.xp;
       document.getElementById("tierVal").textContent = t.name;
       document.getElementById("careerText").innerHTML =
-        `<strong>বর্তমান ধাপ:</strong> ${t.name}<br/>
-         <strong>ন্যাশনাল টিম:</strong> ${t.unlocked?"আনলকড (বাংলাদেশ)":"লকড (৮৫০ XP প্রয়োজন)"}<br/>
-         <strong>জিতে নেওয়া ট্রফি:</strong> 🏆 ${career.trophies}`;
+        `<strong>ধাপ:</strong> ${t.name} • <strong>ভেন্যু:</strong> ${venue.name} (${timeOfDay.label})<br/>
+         <strong>BAN ন্যাশনাল:</strong> ${t.unlocked?"আনলকড":"লকড (৮৫০ XP)"} • <strong>ট্রফি:</strong> 🏆 ${career.trophies}`;
     }
-
-    function buildTeams() {
-      const wrap = document.getElementById("teams"); wrap.innerHTML = "";
-      ICC_TEAMS.forEach((tm,i)=>{
+    function buildVenues() {
+      const w = document.getElementById("venues"); w.innerHTML = "";
+      VENUES.forEach(v=>{
         const b = document.createElement("button");
-        b.className = "team-chip" + (tm.code===myTeam.code?" selected":"");
-        b.textContent = tm.code;
-        b.onclick = ()=>{
-          if (mode==="career" && tm.code==="BAN" && !getTier().unlocked) {
-            showBanner("ক্যারিয়ার শুরুতে বাংলাদেশ লকড!"); return;
-          }
-          myTeam = tm; oppTeam = ICC_TEAMS[(i+1)%ICC_TEAMS.length]; buildTeams();
-        };
-        wrap.appendChild(b);
+        b.className = "chip" + (v.id===venue.id?" selected":"");
+        b.textContent = v.name;
+        b.onclick = ()=>{ venue = v; buildVenues(); renderMenu(); };
+        w.appendChild(b);
       });
     }
+    function buildTimeModes() {
+      const w = document.getElementById("todGrid"); w.innerHTML = "";
+      TIME_MODES.forEach(tm=>{
+        const b = document.createElement("button");
+        b.className = "chip" + (tm.id===timeOfDay.id?" selected":"");
+        b.textContent = tm.label;
+        b.onclick = ()=>{ timeOfDay = tm; buildTimeModes(); renderMenu(); };
+        w.appendChild(b);
+      });
+    }
+    function openTeamSelect() {
+      const list = getRoster();
+      if (!list.some(x=>x.code===myTeam.code)) myTeam = list[0];
+      document.getElementById("teamTitle").textContent = `${MODES[mode].name} — দল নির্বাচন`;
+      document.getElementById("pickedTeam").textContent = myTeam.code;
+      const g = document.getElementById("rosterGrid"); g.innerHTML = "";
+      list.forEach(tm=>{
+        const b = document.createElement("button");
+        b.className = "team-card" + (tm.code===myTeam.code?" selected":"");
+        b.innerHTML = `<div class="shield" style="background:${tm.color}">${tm.code}</div><div><strong style="font-size:11.5px;display:block">${tm.name}</strong><span style="font-size:10px;color:#cbd5e1">#${tm.num}</span></div>`;
+        b.onclick = ()=>{
+          if (mode==="career" && tm.code==="BAN" && !getTier().unlocked) { showBanner("ক্যারিয়ার শুরুতে বাংলাদেশ লকড!"); return; }
+          myTeam = tm; openTeamSelect();
+        };
+        g.appendChild(b);
+      });
+      showScreen("teamScreen");
+    }
+    function openFixtures() {
+      const list = getRoster().filter(x=>x.code!==myTeam.code);
+      oppTeam = list[0] || getRoster()[0];
+      fixtures = [
+        {round:"ম্যাচ ১", a:myTeam, b:list[0]||oppTeam, v:venue.name},
+        {round:"সেমি-ফাইনাল", a:myTeam, b:list[1]||oppTeam, v:VENUES[1].name},
+        {round:"ফাইনাল", a:myTeam, b:list[2]||oppTeam, v:venue.name}
+      ];
+      document.getElementById("fixtureTitle").textContent = `${MODES[mode].name} — ফিক্সচার`;
+      document.getElementById("fixVenue").textContent = venue.name;
+      const fl = document.getElementById("fixtureList"); fl.innerHTML = "";
+      fixtures.forEach((f)=>{
+        const d = document.createElement("div");
+        d.className = "fix-card";
+        d.innerHTML = `<span><strong>${f.round}:</strong> ${f.a.code} vs ${f.b.code}</span><span style="color:var(--gold)">${f.v}</span>`;
+        d.onclick = ()=>{ oppTeam = f.b; showBanner(`${f.round} নির্বাচিত`); };
+        fl.appendChild(d);
+      });
+      showScreen("fixtureScreen");
+    }
 
-    function showBanner(txt) {
-      const el = document.getElementById("banner");
-      el.textContent = txt; el.classList.add("show");
-      clearTimeout(bannerTimer); bannerTimer = setTimeout(()=>el.classList.remove("show"), 1350);
+    function startCutscenes() {
+      showScreen(null);
+      scene = "cutscene"; cutStep = 0; cutTimer = 0;
+      document.getElementById("cutsceneBar").classList.remove("hidden");
+      updateCutLabel();
+    }
+    function updateCutLabel() {
+      const labels = [
+        `১/৪ ভেন্যু এন্ট্রি: ${venue.name}`,
+        `২/৪ ড্রেসিং রুম: ${myTeam.name}`,
+        `৩/৪ মাঠে প্রবেশ: ${myTeam.code} vs ${oppTeam.code}`,
+        `৪/৪ ডাগআউট: কোচের নির্দেশনা`
+      ];
+      document.getElementById("cutsceneLabel").textContent = labels[cutStep] || "প্লে";
     }
 
     function startMatch() {
+      document.getElementById("cutsceneBar").classList.add("hidden");
       const cfg = MODES[mode], t = getTier();
       match = {
-        side: (mode==="career" && !t.unlocked) ? "ACADEMY" : myTeam.code,
-        runs: 0, wickets: 0, balls: 0, maxBalls: cfg.balls, maxWickets: cfg.wickets,
-        target: cfg.target, batSwing: 0, bowlerRun: 0, name: cfg.name
+        side:(mode==="career"&&!t.unlocked)?"ACADEMY":myTeam.code,
+        runs:0, wickets:0, balls:0, maxBalls:cfg.balls, maxWickets:cfg.wickets,
+        target:cfg.target, batSwing:0, runCycle:0, bowlerRun:0
       };
+      history = []; stumpsBroken = 0; fielderTarget = null; chaseTimer = 0; physioTimer = 0;
       scene = "match"; spawnBall();
-      document.getElementById("menu").classList.add("hidden");
       document.getElementById("celebration").classList.add("hidden");
-      ["hud","timingWrap","controls"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
-      updateHud();
+      ["hud","historyBar","timingWrap","controls"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
+      renderHistory(); updateHud();
     }
 
     function spawnBall() {
       const d = DELIVERIES[Math.floor(Math.random()*DELIVERIES.length)];
-      trail = []; match.bowlerRun = 1;
-      ball = {x:640+(Math.random()-0.5)*26, y:235, vx:(Math.random()-0.5)*1.2, vy:d.spd, swing:d.swing, bounceY:d.bounceY, bounced:false, hit:false, hitVx:0, hitVy:0, active:true};
-      document.getElementById("hudBall").innerHTML = `ডেলিভারি: <span>${d.name}</span>`;
+      trail = []; match.bowlerRun = 1; fielderTarget = null; chaseTimer = 0;
+      ball = {x:640+(Math.random()-0.5)*24, y:235, vx:(Math.random()-0.5)*1.1, vy:d.spd, swing:d.swing, bounceY:d.bounceY, bounced:false, hit:false, hitVx:0, hitVy:0, active:true};
+      document.getElementById("hudBall").innerHTML = `বল: <span>${d.name}</span>`;
     }
-
+    function renderHistory() {
+      const bar = document.getElementById("historyBar"); bar.innerHTML = "";
+      history.slice(-8).forEach(h=>{
+        const d = document.createElement("div");
+        d.className = "ball-dot" + (h==="4"?" b4":h==="6"?" b6":h==="W"?" bw":"");
+        d.textContent = h; bar.appendChild(d);
+      });
+    }
     function hitBall() {
-      if (scene !== "match" || !ball || !ball.active || ball.hit) return;
-      match.batSwing = 1;
+      if (scene!=="match" || !ball || !ball.active || ball.hit) return;
+      match.batSwing = 1; match.balls++;
       const dist = Math.abs(ball.y - 548);
-      match.balls++;
-      let gain = 0, msg = "ডট বল!";
-      if (dist < 30) { gain=6; ball.hit=true; ball.hitVx=shotDir*13; ball.hitVy=-18; msg="ছক্কা! গ্যালারিতে!"; }
-      else if (dist < 58) { gain=4; ball.hit=true; ball.hitVx=shotDir*10; ball.hitVy=-12; msg="চার! দারুণ শট!"; }
-      else if (dist < 92) { gain=1; ball.hit=true; ball.hitVx=shotDir*5; ball.hitVy=-7; msg="১ রান!"; }
-      else { match.wickets++; ball.active=false; msg="আউট! বোল্ড!"; }
-      match.runs += gain; showBanner(msg); updateHud();
-
-      if (match.runs >= match.target) {
-        triggerCelebration(true);
-      } else if (match.wickets >= match.maxWickets || match.balls >= match.maxBalls) {
-        triggerCelebration(false);
+      let gain = 0, msg = "ডট বল!", tag = "•";
+      if (dist < 30 && loftMode) {
+        gain=6; tag="6"; ball.hit=true; ball.hitVx=shotDir*13.5; ball.hitVy=-18.5;
+        fielderTarget={x:640+shotDir*420, y:360}; chaseTimer=95; msg="ছক্কা!"; tone(760,0.16,"sawtooth");
+      } else if (dist < 60) {
+        gain=4; tag="4"; ball.hit=true; ball.hitVx=shotDir*10.5; ball.hitVy=loftMode?-12.5:-6.5;
+        fielderTarget={x:640+shotDir*380, y:450}; chaseTimer=90; msg="চার!"; tone(580,0.12,"triangle");
+      } else if (dist < 95) {
+        gain=1; tag="1"; ball.hit=true; ball.hitVx=shotDir*5.5; ball.hitVy=-7;
+        fielderTarget={x:640+shotDir*290, y:450}; chaseTimer=80; msg="১ রান!"; tone(430,0.08,"sine");
+      } else {
+        match.wickets++; tag="W"; stumpsBroken=1; ball.active=false; msg="বোল্ড!"; tone(175,0.22,"sawtooth");
       }
+      match.runs += gain; history.push(tag); renderHistory(); showBanner(msg); updateHud();
+      if (match.runs>=match.target) triggerCelebration(true);
+      else if (match.wickets>=match.maxWickets || match.balls>=match.maxBalls) triggerCelebration(false);
     }
-
     function triggerCelebration(won) {
       scene = "celebrate";
-      ["hud","timingWrap","controls"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+      ["hud","historyBar","timingWrap","controls"].forEach(id=>document.getElementById(id).classList.add("hidden"));
       document.getElementById("celebration").classList.remove("hidden");
-      const gained = 40 + match.runs * 2 + (won ? 80 : 0);
-      career.xp += gained;
-      if (won) career.trophies += 1;
-      save();
-      document.getElementById("celebTitle").textContent = won
-        ? `🏆 ${match.side} চ্যাম্পিয়ন! (+${gained} XP)`
-        : `ম্যাচ শেষ (${match.runs}/${match.wickets}) • +${gained} XP`;
+      const gained = 40 + match.runs*2 + (won?80:0);
+      career.xp += gained; if (won) career.trophies++; save();
+      document.getElementById("celebTitle").textContent = won ? `🏆 ${match.side} চ্যাম্পিয়ন!` : `ম্যাচ শেষ • +${gained} XP`;
       confetti = Array.from({length:120}, ()=>({
-        x: Math.random()*1280, y: -Math.random()*500, vx:(Math.random()-0.5)*3, vy:2+Math.random()*4,
-        c: ["#f7c948","#10b981","#38bdf8","#f43f5e","#fff"][Math.floor(Math.random()*5)], r:4+Math.random()*5
+        x:Math.random()*1280, y:-Math.random()*500, vx:(Math.random()-0.5)*3, vy:2+Math.random()*4,
+        c:["#f7c948","#10b981","#38bdf8","#f43f5e","#fff"][Math.floor(Math.random()*5)], r:4+Math.random()*5
       }));
     }
-
     function updateHud() {
+      const crr = match.balls ? ((match.runs / match.balls) * 6).toFixed(1) : "0.0";
       document.getElementById("hudTeam").textContent = match.side;
       document.getElementById("hudScore").textContent = `${match.runs}/${match.wickets}`;
       document.getElementById("hudOvers").textContent = `(${Math.floor(match.balls/6)}.${match.balls%6})`;
+      document.getElementById("hudVenue").innerHTML = `ভেন্যু: <span>${venue.name}</span>`;
       document.getElementById("hudTarget").innerHTML = `টার্গেট: <span>${match.target}</span> vs ${oppTeam.code}`;
+      document.getElementById("hudRate").innerHTML = `CRR: <span>${crr}</span>`;
     }
 
-    /* Realistic Articulated Human Renderer */
-    function drawHuman(x, y, scale, jersey, accent, options={}) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-      const {helmet=false, pads=false, bat=false, swing=0, raiseArms=false, role="batter"} = options;
+    function drawHuman(x, y, scale, team, opts={}) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+      const {helmet=false, pads=false, bat=false, swing=0, raiseArms=false, role="batter", smile=false, beard=false, coach=false} = opts;
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath(); ctx.ellipse(0,63,24,7,0,0,Math.PI*2); ctx.fill();
 
-      // Ground shadow
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath(); ctx.ellipse(0, 62, 22, 6, 0, 0, Math.PI*2); ctx.fill();
+      const stride = Math.sin(match ? match.runCycle : 0) * 6;
+      const legGrad = ctx.createLinearGradient(-14,16,14,58);
+      legGrad.addColorStop(0, pads?"#f8fafc":"#cbd5e1"); legGrad.addColorStop(1, pads?"#94a3b8":"#64748b");
+      ctx.strokeStyle = legGrad; ctx.lineWidth = 11; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-8,18); ctx.lineTo(-10-stride,56); ctx.moveTo(8,18); ctx.lineTo(10+stride,56); ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(-16-stride,54,12,8); ctx.fillRect(4+stride,54,12,8);
 
-      // Legs
-      ctx.strokeStyle = pads ? "#f8fafc" : "#e2e8f0"; ctx.lineWidth = 10; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-8, 18); ctx.lineTo(-10, 56); ctx.moveTo(8, 18); ctx.lineTo(10, 56); ctx.stroke();
-      // Shoes
-      ctx.fillStyle = "#111827";
-      ctx.fillRect(-15, 54, 12, 8); ctx.fillRect(4, 54, 12, 8);
+      const torsoGrad = ctx.createLinearGradient(-18,-25,18,22);
+      torsoGrad.addColorStop(0, role==="umpire"?"#ffffff":coach?"#1e293b":team.color);
+      torsoGrad.addColorStop(1, "#09111e");
+      ctx.fillStyle = torsoGrad; roundRectPath(-18,-25,36,47,9); ctx.fill();
+      ctx.fillStyle = role==="umpire"?"#0f172a":team.accent; ctx.fillRect(-18,-3,36,5);
+      ctx.fillStyle = "#fff"; ctx.font = "900 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(role==="umpire"?"UMP":coach?"COACH":team.num, 0, 14);
 
-      // Torso (Jersey)
-      ctx.fillStyle = jersey;
-      ctx.beginPath(); ctx.roundRect(-16, -24, 32, 46, 8); ctx.fill();
-      ctx.fillStyle = accent; ctx.fillRect(-16, -4, 32, 6);
-
-      // Arms
-      ctx.strokeStyle = jersey; ctx.lineWidth = 8;
+      ctx.strokeStyle = role==="umpire"?"#e2e8f0":coach?"#1e293b":team.color; ctx.lineWidth = 8.5;
       if (raiseArms) {
-        ctx.beginPath(); ctx.moveTo(-16, -16); ctx.lineTo(-26, -48); ctx.moveTo(16, -16); ctx.lineTo(26, -48); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-17,-16); ctx.lineTo(-28,-50); ctx.moveTo(17,-16); ctx.lineTo(28,-50); ctx.stroke();
       } else {
-        ctx.beginPath(); ctx.moveTo(-16, -16); ctx.lineTo(-22, 8); ctx.moveTo(16, -16); ctx.lineTo(20, 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-17,-16); ctx.lineTo(-23,8); ctx.moveTo(17,-16); ctx.lineTo(21,8); ctx.stroke();
       }
+      if (coach) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(22,-8,14,20); }
 
-      // Bat
       if (bat) {
-        ctx.save(); ctx.translate(-22, 6); ctx.rotate(0.4 - swing*1.4);
-        ctx.fillStyle = "#d97706"; ctx.fillRect(-5, 0, 10, 48);
-        ctx.fillStyle = "#111"; ctx.fillRect(-3, -12, 6, 14);
-        ctx.restore();
+        ctx.save(); ctx.translate(-23,6); ctx.rotate(0.42 - swing*1.45);
+        ctx.fillStyle = "#b45309"; ctx.fillRect(-5,0,10,48);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(-3,-12,6,14); ctx.restore();
       }
 
-      // Head
-      ctx.fillStyle = "#e0ac69";
-      ctx.beginPath(); ctx.arc(0, -39, 13, 0, Math.PI*2); ctx.fill();
+      const skinGrad = ctx.createRadialGradient(-4,-44,2,0,-39,15);
+      skinGrad.addColorStop(0,"#f1c27d"); skinGrad.addColorStop(1,"#b87d4b");
+      ctx.fillStyle = skinGrad; ctx.beginPath(); ctx.arc(0,-39,14,0,Math.PI*2); ctx.fill();
+      if (beard) {
+        ctx.fillStyle = "rgba(24,18,14,0.72)";
+        ctx.beginPath(); ctx.arc(0,-34,13.5,0.12*Math.PI,0.88*Math.PI); ctx.fill();
+      }
+      ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(-9,-44); ctx.lineTo(-3,-45); ctx.moveTo(3,-45); ctx.lineTo(9,-44); ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(-5.5,-40,1.9,0,Math.PI*2); ctx.arc(5.5,-40,1.9,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0,-40); ctx.lineTo(1,-35); ctx.stroke();
+      ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (smile) ctx.arc(0,-33,5,0.15*Math.PI,0.85*Math.PI);
+      else { ctx.moveTo(-4,-31); ctx.lineTo(4,-31); }
+      ctx.stroke();
 
-      // Helmet / Cap
       if (helmet) {
-        ctx.fillStyle = jersey;
-        ctx.beginPath(); ctx.arc(0, -42, 14, Math.PI, 0); ctx.fill();
-        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(6,-40); ctx.lineTo(15,-34); ctx.moveTo(6,-35); ctx.lineTo(14,-30); ctx.stroke();
-      } else if (role === "umpire") {
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-14, -52, 28, 6); ctx.fillRect(-10, -64, 20, 12);
+        ctx.fillStyle = team.color; ctx.beginPath(); ctx.arc(0,-43,15.5,Math.PI,0); ctx.fill();
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-11,-36); ctx.lineTo(11,-36); ctx.moveTo(-9,-31); ctx.lineTo(9,-31); ctx.stroke();
+      } else if (role==="umpire") {
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(-16,-54,32,6); ctx.fillRect(-11,-66,22,12);
       } else {
-        ctx.fillStyle = jersey; ctx.fillRect(-12, -52, 24, 6);
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(0,-45,14.5,Math.PI,0); ctx.fill();
       }
       ctx.restore();
     }
 
     function drawStadium(t) {
-      // Night Broadcast Sky + Floodlights
-      const sky = ctx.createLinearGradient(0,0,0,260);
-      sky.addColorStop(0,"#020f24"); sky.addColorStop(1,"#0c3a66");
-      ctx.fillStyle = sky; ctx.fillRect(0,0,1280,260);
+      // Open sky with Day / Dusk / Night blend
+      const sky = ctx.createLinearGradient(0,0,0,220);
+      sky.addColorStop(0, timeOfDay.top);
+      sky.addColorStop(0.65, timeOfDay.bot);
+      sky.addColorStop(1, venue.skyBot);
+      ctx.fillStyle = sky; ctx.fillRect(0,0,1280,225);
 
-      // Floodlight towers
-      [180, 1100].forEach(lx=>{
-        ctx.fillStyle = "#1e293b"; ctx.fillRect(lx-8, 30, 16, 160);
-        const glow = ctx.createRadialGradient(lx, 32, 6, lx, 32, 120);
-        glow.addColorStop(0,"rgba(255,255,220,0.9)"); glow.addColorStop(1,"rgba(255,255,220,0)");
-        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, 32, 120, 0, Math.PI*2); ctx.fill();
-      });
-
-      // Stadium Gallery
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 42, 1280, 138);
-      for (const p of crowd) {
-        ctx.fillStyle = p.c;
-        ctx.beginPath(); ctx.arc(p.x, p.y + Math.sin(t*0.008+p.p)*2.5, 4, 0, Math.PI*2); ctx.fill();
+      if (timeOfDay.stars) {
+        for (const s of stars) {
+          const a = 0.35 + 0.65 * Math.abs(Math.sin(t*0.002 + s.p));
+          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+        }
+      } else {
+        const sun = ctx.createRadialGradient(1040,68,8,1040,68,90);
+        sun.addColorStop(0,"rgba(254,240,138,0.95)"); sun.addColorStop(1,"rgba(254,240,138,0)");
+        ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(1040,68,90,0,Math.PI*2); ctx.fill();
       }
 
-      // Lush Outfield Stripes
+      // Tall floodlight towers with open sky gap between them
+      [135,1145].forEach(lx=>{
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(lx-7,38,14,145);
+        ctx.fillStyle = "#334155"; ctx.fillRect(lx-28,32,56,16);
+        const g = ctx.createRadialGradient(lx,40,6,lx,40,135*timeOfDay.flood + 45);
+        g.addColorStop(0,`rgba(255,252,225,${(0.25 + 0.65*timeOfDay.flood).toFixed(2)})`);
+        g.addColorStop(1,"rgba(255,252,225,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx,40,135*timeOfDay.flood + 45,0,Math.PI*2); ctx.fill();
+      });
+
+      // Lower bowl stand so upper stadium stays open
+      ctx.fillStyle = venue.stand; ctx.fillRect(0,114,1280,68);
+      for (const p of crowd) {
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y + Math.sin(t*0.008+p.p)*2.2, 3.6, 0, Math.PI*2); ctx.fill();
+      }
+
       const turf = ctx.createLinearGradient(0,180,0,720);
-      turf.addColorStop(0,"#15803d"); turf.addColorStop(1,"#064e3b");
+      turf.addColorStop(0,venue.turfTop); turf.addColorStop(1,venue.turfBot);
       ctx.fillStyle = turf; ctx.fillRect(0,180,1280,540);
       for (let i=0;i<10;i++) {
         ctx.fillStyle = i%2===0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.04)";
-        ctx.fillRect(0, 180 + i*54, 1280, 54);
+        ctx.fillRect(0,180+i*54,1280,54);
       }
 
-      // Boundary Rope
       ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(640, 445, 585, 235, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(640,445,585,235,0,0,Math.PI*2); ctx.stroke();
 
-      // Pitch
-      ctx.fillStyle = "#d6be96";
+      ctx.setLineDash([10,8]);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(640,445,355,145,0,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = venue.pitch;
       ctx.beginPath(); ctx.moveTo(575,225); ctx.lineTo(705,225); ctx.lineTo(790,655); ctx.lineTo(490,655); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2;
-      ctx.strokeRect(520,565,240,2);
 
-      // Stumps
-      ctx.fillStyle = "#f8fafc";
-      [-14,0,14].forEach(dx=>{
-        ctx.fillRect(640+dx-2,210,4,28);
-        ctx.fillRect(640+dx*2.2-3,560,6,46);
+      let nearestIdx = 2, bestDist = Infinity;
+      if (fielderTarget) {
+        FIELDERS.forEach((f,i)=>{
+          const d = Math.hypot(f.bx - fielderTarget.x, f.by - fielderTarget.y);
+          if (d < bestDist) { bestDist = d; nearestIdx = i; }
+        });
+      }
+      FIELDERS.forEach((f,idx)=>{
+        const factor = (chaseTimer > 0 && idx === nearestIdx) ? Math.min(0.65, chaseTimer / 90) : 0;
+        const fx = factor ? f.bx + (fielderTarget.x - f.bx)*factor : f.bx + Math.sin(t*0.004 + idx)*3;
+        const fy = factor ? f.by + (fielderTarget.y - f.by)*factor : f.by;
+        drawHuman(fx, fy, 0.58, oppTeam, {smile: chaseTimer > 0 && idx === nearestIdx});
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "700 9.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(f.role, fx, fy + 44);
       });
+      if (chaseTimer > 0) chaseTimer--;
+
+      ctx.fillStyle = "#f8fafc";
+      [-14,0,14].forEach((dx,i)=>{
+        ctx.fillRect(640+dx-2,210,4,28);
+        const tilt = stumpsBroken ? (i-1)*10 : 0;
+        ctx.fillRect(640+dx*2.2-3 + tilt, 560 - stumpsBroken*6, 6, 46);
+      });
+      if (stumpsBroken > 0) stumpsBroken = Math.max(0, stumpsBroken - 0.02);
+
+      // Lighting tint overlay for Day/Dusk/Night blend
+      ctx.fillStyle = timeOfDay.tint;
+      ctx.fillRect(0,0,1280,720);
+    }
+
+    function drawCutscene(t) {
+      drawStadium(t);
+      ctx.fillStyle = "rgba(2,11,20,0.52)"; ctx.fillRect(0,0,1280,720);
+      if (cutStep === 0) {
+        roundRectPath(340,210,600,250,18); ctx.fillStyle = "rgba(15,23,42,0.9)"; ctx.fill();
+        ctx.fillStyle = "#f7c948"; ctx.font = "900 34px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`${venue.name} স্টেডিয়াম`, 640, 290);
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "700 20px sans-serif";
+        ctx.fillText(`${myTeam.name} vs ${oppTeam.name} • ${timeOfDay.label}`, 640, 350);
+      } else if (cutStep === 1) {
+        roundRectPath(220,190,840,360,18); ctx.fillStyle = "#1e293b"; ctx.fill();
+        drawHuman(440,420,1.4,myTeam,{smile:true});
+        drawHuman(640,420,1.4,myTeam,{beard:true});
+        drawHuman(840,420,1.4,myTeam,{smile:true});
+        ctx.fillStyle = "#f7c948"; ctx.font = "900 24px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("ড্রেসিং রুম প্রস্তুতি", 640, 245);
+      } else if (cutStep === 2) {
+        const walk = Math.min(1, (t%3000)/1800);
+        drawHuman(200+walk*360,440,1.4,myTeam,{smile:true});
+        drawHuman(1080-walk*360,440,1.4,oppTeam,{beard:true});
+        ctx.fillStyle = "#fff"; ctx.font = "900 28px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("মাঠে প্রবেশ", 640, 230);
+      } else {
+        roundRectPath(280,230,720,300,16); ctx.fillStyle = "#0f172a"; ctx.fill();
+        drawHuman(470,430,1.35,myTeam,{coach:true});
+        drawHuman(670,435,1.35,myTeam,{smile:true});
+        drawHuman(820,435,1.35,myTeam,{beard:true});
+        ctx.fillStyle = "#f7c948"; ctx.font = "900 24px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("ডাগআউট: কোচের নির্দেশনা", 640, 280);
+      }
     }
 
     function drawCelebration(t) {
       drawStadium(t);
-      ctx.fillStyle = "rgba(2,11,20,0.62)"; ctx.fillRect(0,0,1280,720);
+      ctx.fillStyle = "rgba(2,11,20,0.58)"; ctx.fillRect(0,0,1280,720);
+      roundRectPath(350,475,580,125,14); ctx.fillStyle = "#1e293b"; ctx.fill();
+      ctx.fillStyle = "#f7c948"; ctx.fillRect(350,475,580,7);
 
-      // Stage Podium
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(360, 470, 560, 120);
-      ctx.fillStyle = "#f7c948"; ctx.fillRect(360, 470, 560, 8);
+      const b = Math.abs(Math.sin(t*0.008))*14;
+      drawHuman(470,408-b,1.45,myTeam,{raiseArms:true,smile:true,beard:true});
+      drawHuman(810,408-b,1.45,myTeam,{raiseArms:true,smile:true});
+      drawHuman(560,398-b*0.7,1.55,myTeam,{raiseArms:true,smile:true});
+      drawHuman(720,398-b*0.7,1.55,myTeam,{raiseArms:true,smile:true,beard:true});
+      drawHuman(640,388-b*0.5,1.68,myTeam,{raiseArms:true,smile:true,beard:true});
 
-      // Human Players Celebrating around Trophy
-      const bounce = Math.abs(Math.sin(t*0.008))*14;
-      drawHuman(470, 405-bounce, 1.35, myTeam.color, myTeam.accent, {raiseArms:true});
-      drawHuman(810, 405-bounce, 1.35, myTeam.color, myTeam.accent, {raiseArms:true});
-      drawHuman(560, 395-bounce*0.7, 1.45, myTeam.color, myTeam.accent, {raiseArms:true});
-      drawHuman(720, 395-bounce*0.7, 1.45, myTeam.color, myTeam.accent, {raiseArms:true});
-      drawHuman(640, 385-bounce*0.5, 1.55, myTeam.color, myTeam.accent, {raiseArms:true, helmet:false});
-
-      // Golden Championship Trophy
-      const ty = 320 + Math.sin(t*0.006)*8;
-      ctx.save(); ctx.translate(640, ty);
+      const ty = 315 + Math.sin(t*0.006)*8;
+      ctx.save(); ctx.translate(640,ty);
       ctx.fillStyle = "#f7c948";
       ctx.beginPath(); ctx.moveTo(-36,-45); ctx.lineTo(36,-45); ctx.lineTo(22,10); ctx.lineTo(-22,10); ctx.closePath(); ctx.fill();
       ctx.fillRect(-10,10,20,26); ctx.fillRect(-30,36,60,12);
@@ -519,40 +802,50 @@
       ctx.beginPath(); ctx.arc(36,-22,14,Math.PI*1.5,Math.PI*0.5); ctx.stroke();
       ctx.restore();
 
-      // Confetti
       confetti.forEach(c=>{
-        c.x += c.vx; c.y += c.vy; if (c.y > 740) c.y = -20;
-        ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, c.r, c.r*1.6);
+        c.x+=c.vx; c.y+=c.vy; if (c.y>740) c.y=-20;
+        ctx.fillStyle = c.c; ctx.fillRect(c.x,c.y,c.r,c.r*1.6);
       });
     }
 
     function loop(t) {
-      if (scene === "celebrate") {
+      if (match) { match.runCycle += 0.14; match.bowlerRun = Math.max(0, match.bowlerRun - 0.03); }
+      if (scene === "cutscene") {
+        drawCutscene(t);
+        cutTimer++;
+        if (cutTimer > 150) {
+          cutTimer = 0; cutStep++;
+          if (cutStep > 3) startMatch(); else updateCutLabel();
+        }
+      } else if (scene === "celebrate") {
         drawCelebration(t);
       } else {
         drawStadium(t);
-        // Umpire, Bowler & Human Batter
-        drawHuman(748, 225, 0.72, "#f8fafc", "#1e293b", {role:"umpire"});
-        drawHuman(602, 188, 0.78, oppTeam.color, oppTeam.accent, {});
-        drawHuman(695 + shotDir*18, 520, 1.35, myTeam.color, myTeam.accent, {
-          helmet:true, pads:true, bat:true, swing: match ? match.batSwing : 0
-        });
-        if (match && match.batSwing > 0) match.batSwing = Math.max(0, match.batSwing - 0.11);
+        const by = 188 - (match ? match.bowlerRun*28 : 0);
+        drawHuman(748,225,0.75,myTeam,{role:"umpire"});
+        drawHuman(602,by,0.82,oppTeam,{beard:true});
+        drawHuman(695+shotDir*18,520,1.42,myTeam,{helmet:true,pads:true,bat:true,swing:match?match.batSwing:0,beard:true});
+        if (physioTimer > 0) {
+          drawHuman(775,520,1.25,myTeam,{role:"umpire"});
+          physioTimer--;
+        }
+        if (match && match.batSwing>0) match.batSwing = Math.max(0, match.batSwing - 0.11);
 
-        if (scene === "match" && ball) {
+        if (scene==="match" && ball) {
           if (!ball.active) spawnBall();
           else {
             if (!ball.hit) {
               ball.x += ball.vx + (ball.bounced ? ball.swing*0.4 : 0);
               ball.y += ball.vy;
-              if (!ball.bounced && ball.y >= ball.bounceY) ball.bounced = true;
-              if (ball.y > 630) {
-                match.balls++; match.wickets++; ball.active=false; showBanner("বোল্ড! উইকেট গেল!"); updateHud();
-                if (match.wickets >= match.maxWickets || match.balls >= match.maxBalls) triggerCelebration(false);
+              if (!ball.bounced && ball.y>=ball.bounceY) ball.bounced = true;
+              if (ball.y>630) {
+                match.balls++; match.wickets++; stumpsBroken=1; history.push("W"); renderHistory();
+                ball.active=false; showBanner("বোল্ড!"); tone(175,0.2,"sawtooth"); updateHud();
+                if (match.wickets>=match.maxWickets || match.balls>=match.maxBalls) triggerCelebration(false);
               }
             } else {
-              ball.x += ball.hitVx; ball.y += ball.hitVy; ball.hitVy += 0.45;
-              if (ball.y < 110 || ball.x < 20 || ball.x > 1260) ball.active = false;
+              ball.x+=ball.hitVx; ball.y+=ball.hitVy; ball.hitVy+=0.45;
+              if (ball.y<110 || ball.x<20 || ball.x>1260) ball.active=false;
             }
             if (ball.active) {
               trail.push({x:ball.x,y:ball.y}); if (trail.length>10) trail.shift();
@@ -560,10 +853,11 @@
                 ctx.fillStyle = `rgba(244,63,94,${i/22})`;
                 ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fill();
               });
-              ctx.fillStyle = "#e11d48"; ctx.beginPath(); ctx.arc(ball.x,ball.y,10,0,Math.PI*2); ctx.fill();
+              const r = 7 + Math.max(0,(ball.y-235)/90);
+              ctx.fillStyle = "#e11d48"; ctx.beginPath(); ctx.arc(ball.x,ball.y,r,0,Math.PI*2); ctx.fill();
             }
-            const pct = Math.max(0, Math.min(100, ((ball.y - 235) / (630 - 235)) * 100));
-            document.getElementById("timingCursor").style.left = `calc(${pct}% - 3px)`;
+            const pct = Math.max(0, Math.min(100, ((ball.y-235)/(630-235))*100));
+            document.getElementById("timingCursor").style.top = `calc(${pct}% - 3px)`;
           }
         }
       }
@@ -572,29 +866,57 @@
 
     document.querySelectorAll(".mode-card").forEach(b=>b.onclick=()=>{
       document.querySelectorAll(".mode-card").forEach(x=>x.classList.remove("active"));
-      b.classList.add("active"); mode = b.dataset.mode;
+      b.classList.add("active"); modeType = b.dataset.type; mode = b.dataset.mode; renderMenu();
     });
+    document.getElementById("toTeamsBtn").onclick = openTeamSelect;
+    document.getElementById("backToMenuBtn").onclick = ()=>showScreen("menuScreen");
+    document.getElementById("toFixturesBtn").onclick = openFixtures;
+    document.getElementById("backToTeamsBtn").onclick = openTeamSelect;
+    document.getElementById("playFromFixBtn").onclick = startCutscenes;
+    document.getElementById("skipCutBtn").onclick = startMatch;
+    document.getElementById("playCutBtn").onclick = startMatch;
+
     document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("pointerdown",()=>{
       shotDir = Number(b.dataset.dir);
       document.querySelectorAll("[data-dir]").forEach(x=>x.classList.remove("active"));
       b.classList.add("active");
     }));
+    document.getElementById("loftBtn").addEventListener("pointerdown", ()=>{
+      loftMode = !loftMode;
+      const b = document.getElementById("loftBtn");
+      b.textContent = loftMode ? "Loft: ON" : "Loft: OFF";
+      b.classList.toggle("active", loftMode);
+    });
+    document.getElementById("todCycleBtn").addEventListener("pointerdown", ()=>{
+      const idx = TIME_MODES.findIndex(x=>x.id===timeOfDay.id);
+      timeOfDay = TIME_MODES[(idx+1)%TIME_MODES.length];
+      showBanner(`আবহ: ${timeOfDay.label}`);
+      renderMenu();
+    });
+    document.getElementById("physioBtn").addEventListener("pointerdown", ()=>{
+      physioTimer = 140; showBanner("ফিজিও মাঠে এসেছেন!");
+    });
+    document.getElementById("soundBtn").onclick = ()=>{
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊 সাউন্ড: ON" : "🔇 সাউন্ড: OFF";
+    };
     document.getElementById("shotBtn").addEventListener("pointerdown", hitBall);
     canvas.addEventListener("pointerdown", ()=>{ if(scene==="match") hitBall(); });
-    document.getElementById("startBtn").onclick = startMatch;
     document.getElementById("menuBtn").onclick = document.getElementById("celebMenuBtn").onclick = ()=>{
       scene = "menu";
-      document.getElementById("menu").classList.remove("hidden");
-      ["hud","timingWrap","controls","celebration"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-      renderMenu();
+      ["hud","historyBar","timingWrap","controls","celebration","cutsceneBar"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+      showScreen("menuScreen"); renderMenu();
     };
-    document.getElementById("celebReplayBtn").onclick = startMatch;
+    document.getElementById("celebReplayBtn").onclick = startCutscenes;
     document.getElementById("resetCareerBtn").onclick = ()=>{ career={xp:0,trophies:0}; save(); showBanner("ক্যারিয়ার রিসেট হয়েছে!"); };
 
-    renderMenu(); buildTeams(); requestAnimationFrame(loop);
+    renderMenu(); buildVenues(); buildTimeModes(); requestAnimationFrame(loop);
   </script>
 </body>
 </html>
 
 
-    
+
+
+
+
